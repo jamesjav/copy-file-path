@@ -1,0 +1,10 @@
+# 本地运行配置与构建产物（保留根目录已安装的本地可执行程序不受影响）
+/config.ini
+/CopyPathForAI.exe
+/CopyPathForAI.cs
+/app.ico
+/一键安装右键菜单.cmd
+/一键卸载右键菜单.cmd
+/使用说明.md
+/dist/
+*.DS_Store

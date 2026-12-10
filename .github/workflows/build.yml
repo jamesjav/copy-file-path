@@ -1,0 +1,52 @@
+name: Build Windows & macOS
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    name: Build Windows (x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile CopyPathForAI.exe
+        shell: powershell
+        run: |
+          & .\windows\build.ps1
+          Copy-Item .\README.md .\dist\windows\使用说明.md -Force
+          Compress-Archive -Path .\dist\windows\* -DestinationPath .\dist\CopyPathForAI-Windows-x64.zip -Force
+
+      - name: Upload Windows Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CopyPathForAI-Windows-x64
+          path: dist/CopyPathForAI-Windows-x64.zip
+
+  build-macos:
+    name: Build macOS (Universal arm64 + x86_64)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Build Universal .app & Finder Quick Action
+        run: |
+          python3 macos/build_macos.py
+          lipo -info "dist/macos/一键复制文件地址.app/Contents/MacOS/CopyPathForAI"
+          codesign --verify --deep --strict "dist/macos/一键复制文件地址.app"
+
+      - name: Upload macOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CopyPathForAI-macOS-Universal
+          path: dist/CopyPathForAI-macOS-Universal-v*.zip
